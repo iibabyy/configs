@@ -17,13 +17,13 @@ $env.config = ($env.config | merge deep {
         cache_size: 500
     },
 
-    # history: {
-    #     # history.file_format (string): The format used for the command history file.
-    #     file_format: sqlite,
-    #
-    #     # history.max_size (int): Maximum number of entries allowed in the history.
-    #     max_size: 3_000,
-    # },
+    history: {
+        # history.file_format (string): The format used for the command history file.
+        file_format: sqlite,
+
+        # history.max_size (int): Maximum number of entries allowed in the history.
+        max_size: 5_000,
+    },
 })
 
 # ---------------------

@@ -13,6 +13,8 @@ if ("~/sgoinfre" | path exists) {
     $env.XDG_CACHE_HOME = $"($env.HOME)/sgoinfre/.cache"
 }
 
+$env.XDG_CONFIG_HOME = $env.XDG_CONFIG_HOME? | default ($nu.default-config-dir | path dirname)
+
 # ---------------------
 # PATH env var
 # ---------------------

@@ -13,9 +13,8 @@ return {
 
 		current_line_blame = true,
 		current_line_blame_formatter = '<summary> • <author> • <author_time:%Y-%m-%d %H:%M>',
-	},
-
-	current_line_blame_opts = {
-		delay = 250,
+		current_line_blame_opts = {
+			delay = 250,
+		},
 	},
 }

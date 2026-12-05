@@ -1,7 +1,11 @@
 return {
-    "rust-analyzer",
+    "rust_analyzer",
     opts = {
-        check = { command = "clippy" },
-        diagnostics = { enable = true },
-    }
+        settings = {
+            ["rust-analyzer"] = {
+                check = { command = "clippy" },
+                diagnostics = { enable = true },
+            },
+        },
+    },
 }

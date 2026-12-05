@@ -9,7 +9,7 @@ return {
 			transparent_background = false, -- Set to true if you want your terminal background to show through
 			term_colors = true,
 			integrations = {
-				cmp = true,
+				blink_cmp = { style = "bordered" },
 				gitsigns = true,
 				telescope = true,
 				treesitter = true,

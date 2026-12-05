@@ -1,8 +1,8 @@
 return {
-	"williamboman/mason-lspconfig.nvim",
+	"mason-org/mason-lspconfig.nvim",
 	event = "VimEnter",
 	dependencies = {
-		"williamboman/mason.nvim",
+		"mason-org/mason.nvim",
 		"neovim/nvim-lspconfig",
 	},
 	config = function()
@@ -16,7 +16,6 @@ return {
 				end
 
 				map("grn", vim.lsp.buf.rename, "[R]e[n]ame")
-				map("gd", vim.lsp.buf.definition, "[G]oto [D]efinition")
 
 				-- Toggle inlay hints
 				local client = vim.lsp.get_client_by_id(event.data.client_id)
@@ -33,11 +32,9 @@ return {
 		require("mason-lspconfig").setup({
 			ensure_installed = {
 				"rust_analyzer",
-				-- "harper_ls",
 				"typos_lsp",
 				"just",
 			},
-			automatic_installation = true,
 		})
 
 		-- Read and load oad lsp config files in lua/lsp_servers/
@@ -53,18 +50,22 @@ return {
 		end
 
 		-- Start rust_analyzer if a Cargo.toml is found
-		vim.api.nvim_create_autocmd({ "VimEnter", "DirChanged" }, {
+		local function start_rust_analyzer()
+			-- vim.fs.root safely searches upwards, so it works even if you open Neovim in a subdirectory like src/
+			local root = vim.fs.root(vim.uv.cwd(), "Cargo.toml")
+			local cfg = vim.lsp.config.rust_analyzer
+
+			if root and cfg then
+				vim.lsp.start(vim.tbl_extend("force", {}, cfg, { root_dir = root }))
+			end
+		end
+
+		start_rust_analyzer()
+
+		vim.api.nvim_create_autocmd("DirChanged", {
 			desc = "Eagerly start rust_analyzer if Cargo.toml is found in the directory tree",
 			group = vim.api.nvim_create_augroup("eager_rust_analyzer", { clear = true }),
-			callback = function()
-				-- vim.fs.root safely searches upwards, so it works even if you open Neovim in a subdirectory like src/
-				local root = vim.fs.root(vim.uv.cwd(), "Cargo.toml")
-				local cfg = vim.lsp.config.rust_analyzer
-
-				if root and cfg then
-					vim.lsp.start(vim.tbl_extend("force", {}, cfg, { root_dir = root }))
-				end
-			end,
+			callback = start_rust_analyzer,
 		})
 	end,
 }

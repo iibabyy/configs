@@ -3,7 +3,7 @@ return {
 	opts = {
 		use_icons = vim.g.have_nerd_font,
 	},
-	config = function()
-		require("mini.statusline").setup()
+	config = function(_, opts)
+		require("mini.statusline").setup(opts)
 	end,
 }

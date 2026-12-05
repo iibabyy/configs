@@ -15,6 +15,7 @@ return {
 		},
 		highlights = {
 			enabled = true,
+			groups = {},
 		},
 	},
 }

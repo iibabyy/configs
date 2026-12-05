@@ -10,6 +10,7 @@ return {
 			term_colors = true,
 			integrations = {
 				blink_cmp = { style = "bordered" },
+				blink_pairs = true,
 				gitsigns = true,
 				telescope = true,
 				treesitter = true,

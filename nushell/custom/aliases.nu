@@ -5,7 +5,7 @@ export alias v = nvim .
 export alias vi = nvim
 export alias vc = nvim ($env.XDG_CONFIG_HOME | default ~/.config)
 export alias vu = nvim $nu.default-config-dir # ~/.config/nushell
-export alias vn = nvim ~/.config/nvim/
+export alias vn = nvim ($env.XDG_CONFIG_HOME | default ~/.config | path join nvim)
 
 export alias ze = zellij
 export alias zm = zellij attach --create main

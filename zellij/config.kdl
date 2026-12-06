@@ -8,11 +8,13 @@ keybinds clear-defaults=true {
         bind "up" { MoveFocus "up"; }
         bind "right" { MoveFocus "right"; }
         bind ";" { FocusLastPane; }
+        bind "a" { NewFloatingPane; SwitchToMode "locked"; }
         bind "c" { SwitchToMode "renamepane"; PaneNameInput 0; }
         bind "d" { NewPane "down"; SwitchToMode "locked"; }
         bind "e" { TogglePaneEmbedOrFloating; SwitchToMode "locked"; }
         bind "f" { ToggleFocusFullscreen; SwitchToMode "locked"; }
         bind "Shift f" { ToggleFocusNoUiFullscreen; SwitchToMode "locked"; }
+        bind "g" { IgnorePaneOutput; SwitchToMode "locked"; }
         bind "h" { MoveFocus "left"; }
         bind "i" { TogglePanePinned; SwitchToMode "locked"; }
         bind "j" { MoveFocus "down"; }
@@ -22,9 +24,13 @@ keybinds clear-defaults=true {
         bind "p" { SwitchToMode "normal"; }
         bind "r" { NewPane "right"; SwitchToMode "locked"; }
         bind "s" { NewPane "stacked"; SwitchToMode "locked"; }
+        bind "Shift s" { ToggleStackListOrientation; SwitchToMode "locked"; }
+        bind "u" { MutePane; SwitchToMode "locked"; }
+        bind "v" { WatchPane; SwitchToMode "locked"; }
         bind "w" { ToggleFloatingPanes; SwitchToMode "locked"; }
         bind "x" { CloseFocus; SwitchToMode "locked"; }
         bind "z" { TogglePaneFrames; SwitchToMode "locked"; }
+        bind "Shift z" { ToggleBars; SwitchToMode "locked"; }
         bind "tab" { SwitchFocus; }
     }
     tab {
@@ -52,6 +58,7 @@ keybinds clear-defaults=true {
         bind "r" { SwitchToMode "renametab"; TabNameInput 0; }
         bind "s" { ToggleActiveSyncTab; SwitchToMode "locked"; }
         bind "t" { SwitchToMode "normal"; }
+        bind "u" { MuteTab; SwitchToMode "locked"; }
         bind "x" { CloseTab; SwitchToMode "locked"; }
         bind "tab" { ToggleTab; }
     }
@@ -125,6 +132,7 @@ keybinds clear-defaults=true {
             }
             SwitchToMode "locked"
         }
+        bind "n" { GoToNextAttention; SwitchToMode "locked"; }
         bind "o" { SwitchToMode "normal"; }
         bind "p" {
             LaunchOrFocusPlugin "plugin-manager" {
@@ -140,6 +148,7 @@ keybinds clear-defaults=true {
             }
             SwitchToMode "locked"
         }
+        bind "u" { MuteSession; SwitchToMode "locked"; }
         bind "w" {
             LaunchOrFocusPlugin "session-manager" {
                 floating true

@@ -186,29 +186,29 @@ keybinds clear-defaults=true {
         bind "r" { SwitchToMode "resize"; }
     }
     shared_among "scroll" "search" {
-        bind "PageDown" { MessagePlugin "smooth-scroll" { name "smooth-scroll"; payload "page_down"; }; }
-        bind "PageUp" { MessagePlugin "smooth-scroll" { name "smooth-scroll"; payload "page_up"; }; }
-        bind "left" { MessagePlugin "smooth-scroll" { name "smooth-scroll"; payload "page_up"; }; }
+        bind "PageDown" { MessagePlugin "zjsmooth-scroll" { name "zjsmooth-scroll"; payload "page_down"; }; }
+        bind "PageUp" { MessagePlugin "zjsmooth-scroll" { name "zjsmooth-scroll"; payload "page_up"; }; }
+        bind "left" { MessagePlugin "zjsmooth-scroll" { name "zjsmooth-scroll"; payload "page_up"; }; }
         bind "down" { ScrollDown; }
         bind "up" { ScrollUp; }
-        bind "right" { MessagePlugin "smooth-scroll" { name "smooth-scroll"; payload "page_down"; }; }
+        bind "right" { MessagePlugin "zjsmooth-scroll" { name "zjsmooth-scroll"; payload "page_down"; }; }
         bind "/" { SwitchToMode "entersearch"; SearchInput 0; }
         bind "[" { ScrollToPreviousPrompt; }
         bind "]" { ScrollToNextPrompt; }
-        bind "Ctrl b" { MessagePlugin "smooth-scroll" { name "smooth-scroll"; payload "page_up"; }; }
+        bind "Ctrl b" { MessagePlugin "zjsmooth-scroll" { name "zjsmooth-scroll"; payload "page_up"; }; }
         bind "Ctrl c" { ScrollToBottom; SwitchToMode "locked"; }
-        bind "d" { MessagePlugin "smooth-scroll" { name "smooth-scroll"; payload "half_down"; }; }
+        bind "d" { MessagePlugin "zjsmooth-scroll" { name "zjsmooth-scroll"; payload "half_down"; }; }
         bind "e" { EditScrollback; SwitchToMode "locked"; }
         bind "f" { SwitchToMode "entersearch"; SearchInput 0; }
-        bind "Ctrl f" { MessagePlugin "smooth-scroll" { name "smooth-scroll"; payload "page_down"; }; }
+        bind "Ctrl f" { MessagePlugin "zjsmooth-scroll" { name "zjsmooth-scroll"; payload "page_down"; }; }
         bind "g" { ScrollToTop; }
         bind "G" { ScrollToBottom; }
-        bind "h" { MessagePlugin "smooth-scroll" { name "smooth-scroll"; payload "page_up"; }; }
+        bind "h" { MessagePlugin "zjsmooth-scroll" { name "zjsmooth-scroll"; payload "page_up"; }; }
         bind "j" { ScrollDown; }
         bind "k" { ScrollUp; }
-        bind "l" { MessagePlugin "smooth-scroll" { name "smooth-scroll"; payload "page_down"; }; }
+        bind "l" { MessagePlugin "zjsmooth-scroll" { name "zjsmooth-scroll"; payload "page_down"; }; }
         bind "m" { SelectCommandAtScrollPosition; }
-        bind "u" { MessagePlugin "smooth-scroll" { name "smooth-scroll"; payload "half_up"; }; }
+        bind "u" { MessagePlugin "zjsmooth-scroll" { name "zjsmooth-scroll"; payload "half_up"; }; }
     }
     entersearch {
         bind "Ctrl c" { SwitchToMode "scroll"; }
@@ -297,7 +297,7 @@ plugins {
         half_page_keys "d|u"
         page_keys "Ctrl b|Ctrl f|PageUp|PageDown|h|l|left|right"
     }
-    smooth-scroll location="https://github.com/iibabyy/zellij-smooth-scroll/releases/latest/download/smooth-scroll.wasm" {
+    zjsmooth-scroll location="https://github.com/iibabyy/zjsmooth-scroll/releases/latest/download/zjsmooth-scroll.wasm" {
         duration_ms "250"
         easing "quadratic"
     }
@@ -321,7 +321,7 @@ plugins {
 
 load_plugins {
     vim-zellij-navigator
-    smooth-scroll
+    zjsmooth-scroll
     zjstatus-hints
     zellij:link
 }

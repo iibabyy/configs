@@ -11,7 +11,6 @@ export alias ze = zellij
 export alias zm = zellij attach --create main
 export alias zk = zellij kill-all-sessions --yes
 
-export alias ls = ls -d
 export alias l = ls
 export alias la = ls -la
 

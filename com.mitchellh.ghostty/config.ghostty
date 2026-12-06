@@ -28,7 +28,7 @@ palette = 15=#f8f8f8
 copy-on-select = clipboard
 
 # Shell
-command = /Users/idrissa/.cargo/bin/nu
+command = shell:PATH=$HOME/.cargo/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH exec nu
 
 # Mouse
 mouse-hide-while-typing = true

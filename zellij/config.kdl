@@ -215,7 +215,7 @@ keybinds clear-defaults=true {
     renamepane {
         bind "esc" { UndoRenamePane; SwitchToMode "pane"; }
     }
-    shared {
+    shared_except "entersearch" "renametab" "renamepane" {
         bind "Alt +" { Resize "Increase"; }
         bind "Alt -" { Resize "Decrease"; }
         bind "Alt =" { Resize "Increase"; }
@@ -226,6 +226,17 @@ keybinds clear-defaults=true {
         bind "Alt p" { TogglePaneInGroup; }
         bind "Alt Shift p" { ToggleGroupMarking; }
 
+        bind "Alt /" { SwitchToMode "entersearch"; SearchInput 0; }
+        bind "Alt 1" { GoToTab 1; SwitchToMode "locked"; }
+        bind "Alt 2" { GoToTab 2; SwitchToMode "locked"; }
+        bind "Alt 3" { GoToTab 3; SwitchToMode "locked"; }
+        bind "Alt 4" { GoToTab 4; SwitchToMode "locked"; }
+        bind "Alt 5" { GoToTab 5; SwitchToMode "locked"; }
+        bind "Alt 6" { GoToTab 6; SwitchToMode "locked"; }
+        bind "Alt 7" { GoToTab 7; SwitchToMode "locked"; }
+        bind "Alt 8" { GoToTab 8; SwitchToMode "locked"; }
+        bind "Alt 9" { GoToTab 9; SwitchToMode "locked"; }
+        bind "Alt tab" { ToggleTab; SwitchToMode "locked"; }
         bind "Alt f" { ToggleFloatingPanes; SwitchToMode "locked"; }
         bind "Alt h" { MoveFocusOrTab "left"; SwitchToMode "locked"; }
         bind "Alt j" { MoveFocus "down"; SwitchToMode "locked"; }
@@ -233,8 +244,11 @@ keybinds clear-defaults=true {
         bind "Alt l" { MoveFocusOrTab "right"; SwitchToMode "locked"; }
         bind "Alt n" { NewPane; SwitchToMode "locked"; }
         bind "Alt s" { NewPane "stacked"; SwitchToMode "locked"; }
+        bind "Alt t" { NewTab; SwitchToMode "locked"; }
         bind "Alt x" { CloseFocus; SwitchToMode "locked"; }
-
+        bind "Alt z" { ToggleFocusFullscreen; SwitchToMode "locked"; }
+    }
+    shared {
         // plugin: vim-zellij-navigator
         bind "Ctrl h" {
             MessagePlugin "vim-zellij-navigator"{

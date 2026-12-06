@@ -46,13 +46,6 @@ source ($nu.data-dir | path join "vendor" "autoload" "starship.nu")
 # ---------------------
 source "~/.zoxide.nu"
 
-# ---------------------
-# Startup commands
-# ---------------------
-if (is-terminal) {
-    eza
-}
-
 # Auto-attach to zellij in Ghostty
 if ($env.ZELLIJ? == null) and ($env.TERM_PROGRAM? == "ghostty") {
     zellij attach --create main

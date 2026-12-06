@@ -37,11 +37,6 @@ source $"($nu.cache-dir)/carapace.nu"
 use custom *
 
 # ---------------------
-# Starship
-# ---------------------
-source ($nu.data-dir | path join "vendor" "autoload" "starship.nu")
-
-# ---------------------
 # Zoxide
 # ---------------------
 source "~/.zoxide.nu"

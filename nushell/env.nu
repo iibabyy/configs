@@ -1,11 +1,12 @@
+use std/util "path add"
+
 # ---------------------
 # Env variables
 # ---------------------
 $env.EDITOR = default "nvim"
 $env.VISUAL = default "nvim"
-$env.SHELL = "/home/ibaby/.local/bin/nu"
+$env.SHELL = $nu.current-exe
 
-source "~/.cargo/env.nu"
 $env.CARGO_HOME = $env.CARGO_HOME? | default $"($env.HOME)/.cargo"
 $env.CARGO_TARGET_DIR = $"($env.HOME)/.cargo-target/"
 
@@ -27,6 +28,7 @@ let paths: list<string> = [
     $"($env.CARGO_HOME)/bin"
     "/usr/local/bin"
     "/usr/local/sbin"
+    "/opt/homebrew/bin"
 ]
 
 for path in $paths {
@@ -41,68 +43,49 @@ for path in $paths {
 def setup-symlink [
     target: path, # the path to link to
     path: path # the symlink to create
-    --file
 ] {
-    let path = $path | str trim --right --char '/'
-    let target = $target | str trim --right --char '/'
+    let path = $path | str trim --right --char '/' | path expand --no-symlink
+    let target = $target | str trim --right --char '/' | path expand
 
-    if ($path | path exists) and ($path | path type) != 'symlink' {
-        error make --unspanned $"`($path)` already exists and is not a symlink"
+    if ($path | path type) == 'symlink' { return }
+
+    if ($path | path exists) {
+        print --stderr $"warning: `($path)` already exists and is not a symlink, skipping"
+        return
     }
 
-    if $file {
-        touch $target
-    } else {
-        mkdir $target
-    }
-
-    if not ($path | path exists) {
-        if $file {
-            ln ($target | path expand) $path
-        } else {
-            ln -s ($target | path expand) $path
-        }
-    }
+    mkdir $target
+    mkdir ($path | path dirname)
+    ^ln -s $target $path
 }
 
-# list of (.0) symlink paths and (.1) directory to link to
+# list of (.0) symlink paths, (.1) directory to link to and (.2) base directory that must exist
 let symlinks: list<list<string>> = [
-    [$env.CARGO_TARGET_DIR, ~/goinfre/.cargo-target]
-    [~/.cargo/registry/cache, ~/goinfre/.cargo-cache/registry]
-    [~/.cargo/registry/src, ~/sgoinfre/.cargo-src]
+    [$env.CARGO_TARGET_DIR, ~/goinfre/.cargo-target, ~/goinfre]
+    [~/.cargo/registry/cache, ~/goinfre/.cargo-cache/registry, ~/goinfre]
+    [~/.cargo/registry/src, ~/sgoinfre/.cargo-src, ~/sgoinfre]
 ]
 
 for paths in $symlinks {
-    try {
-        setup-symlink-dir $paths.0 $paths.1
+    if ($paths.2 | path exists) {
+        try {
+            setup-symlink $paths.1 $paths.0
+        } catch { |e|
+            print --stderr $"warning: could not link `($paths.0)` -> `($paths.1)`: ($e.msg)"
+        }
     }
-}
-
-# ---------------------
-# PATH env var
-# ---------------------
-let paths: list<string> = [
-    $"($env.HOME)/.local/bin"
-    $"($env.HOME )/.fzf/bin"
-    $"($env.HOME )/.nvim/bin"
-    $"($env.HOME )/go/bin"
-    $"($env.HOME )/.opencode/bin"
-    $"($env.CARGO_HOME)/bin"
-    "/usr/local/bin"
-    "/usr/local/sbin"
-    "/opt/homebrew/bin"
-]
-
-for path in $paths {
-    path add $path
 }
 
 # ---------------------
 # Zoxide
 # ---------------------
-let zoxide_path = "~/.zoxide.nu"
-if not ($zoxide_path | path exists) and (which zoxide | is-not-empty) {
+let zoxide_path = "~/.zoxide.nu" | path expand
+let missing = not ($zoxide_path | path exists)
+let empty = not $missing and (ls $zoxide_path).0.size == 0B
+if ($missing or $empty) and (which zoxide | is-not-empty) {
     ^zoxide init nushell | save --force $zoxide_path
+} else if $missing {
+    "" | save $zoxide_path
 }
 
 # ---------------------
@@ -135,8 +118,17 @@ if ($missing or $empty) and (which starship | is-not-empty) {
 # ---------------------
 # esp32
 # ---------------------
-$env.LIBCLANG_PATH = "/Users/idrissa/.rustup/toolchains/esp/xtensa-esp32-elf-clang/esp-21.1.3_20260408/esp-clang/lib"
-path add "/Users/idrissa/.rustup/toolchains/esp/xtensa-esp-elf/esp-16.1.0_20260609/xtensa-esp-elf/bin"
+let esp_root = $"($env.HOME)/.rustup/toolchains/esp"
+let esp_clang = glob $"($esp_root)/xtensa-esp32-elf-clang/*/esp-clang/lib" | sort | last 1
+if ($esp_clang | is-not-empty) {
+    $env.LIBCLANG_PATH = $esp_clang.0
+}
+let esp_bin = glob $"($esp_root)/xtensa-esp-elf/*/xtensa-esp-elf/bin" | sort | last 1
+if ($esp_bin | is-not-empty) {
+    path add $esp_bin.0
+}
 
 # Ghostty CLI
-path add "/Applications/Ghostty.app/Contents/MacOS"
+if ("/Applications/Ghostty.app/Contents/MacOS" | path exists) {
+    path add "/Applications/Ghostty.app/Contents/MacOS"
+}

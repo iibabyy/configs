@@ -1,0 +1,142 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NU_VERSION: 0.116.0
+  NVIM_VERSION: v0.12.6
+  ZELLIJ_VERSION: v0.46.1
+  TREE_SITTER_VERSION: v0.27.2
+
+jobs:
+  check:
+    name: check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            config_root: .config
+            nu_asset: nu-0.116.0-x86_64-unknown-linux-gnu
+            nvim_asset: nvim-linux-x86_64
+            zellij_asset: zellij-x86_64-unknown-linux-musl
+            tree_sitter_asset: tree-sitter-linux-x64
+          - os: macos-latest
+            config_root: Library/Application Support
+            nu_asset: nu-0.116.0-aarch64-apple-darwin
+            nvim_asset: nvim-macos-arm64
+            zellij_asset: zellij-aarch64-apple-darwin
+            tree_sitter_asset: tree-sitter-macos-arm64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin" "$RUNNER_TEMP/dl"
+          cd "$RUNNER_TEMP/dl"
+          gh_release() { echo "https://github.com/$1/releases/download/$2/$3"; }
+
+          curl -fsSL -o nu.tar.gz "$(gh_release nushell/nushell "$NU_VERSION" "${{ matrix.nu_asset }}.tar.gz")"
+          tar -xzf nu.tar.gz
+          cp "${{ matrix.nu_asset }}/nu" "$bin/nu"
+
+          curl -fsSL -o nvim.tar.gz "$(gh_release neovim/neovim "$NVIM_VERSION" "${{ matrix.nvim_asset }}.tar.gz")"
+          tar -xzf nvim.tar.gz
+          mv "${{ matrix.nvim_asset }}" "$RUNNER_TEMP/nvim"
+          echo "$RUNNER_TEMP/nvim/bin" >> "$GITHUB_PATH"
+
+          curl -fsSL -o zellij.tar.gz "$(gh_release zellij-org/zellij "$ZELLIJ_VERSION" "${{ matrix.zellij_asset }}.tar.gz")"
+          tar -xzf zellij.tar.gz
+          mv zellij "$bin/zellij"
+
+          curl -fsSL -o tree-sitter.gz "$(gh_release tree-sitter/tree-sitter "$TREE_SITTER_VERSION" "${{ matrix.tree_sitter_asset }}.gz")"
+          gunzip -f tree-sitter.gz
+          mv tree-sitter "$bin/tree-sitter"
+
+          chmod +x "$bin"/*
+          echo "$bin" >> "$GITHUB_PATH"
+
+      - name: Show tool versions
+        shell: bash
+        run: |
+          nu --version
+          nvim --version | head -n 1
+          zellij --version
+          tree-sitter --version
+
+      - name: Copy checkout into a fresh HOME
+        shell: bash
+        run: |
+          set -euo pipefail
+          fake_home="$RUNNER_TEMP/home"
+          root="$fake_home/${{ matrix.config_root }}"
+          mkdir -p "$root"
+          cp -R "$GITHUB_WORKSPACE/." "$root/"
+          rm -rf "$root/.git"
+          echo "FAKE_HOME=$fake_home" >> "$GITHUB_ENV"
+          echo "CONFIG_ROOT=$root" >> "$GITHUB_ENV"
+
+      - name: Run install.nu
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HOME="$FAKE_HOME"
+          unset XDG_CONFIG_HOME
+          cd "$CONFIG_ROOT"
+          nu install.nu
+          nu install.nu
+
+      - name: Nushell config loads cleanly
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HOME="$FAKE_HOME"
+          unset XDG_CONFIG_HOME
+          out="$(nu --env-config "$CONFIG_ROOT/nushell/env.nu" --config "$CONFIG_ROOT/nushell/config.nu" -c 'print ok' 2>&1)" || { echo "$out"; exit 1; }
+          echo "$out"
+          if grep -q 'Error:' <<<"$out"; then exit 1; fi
+          [ "$(tail -n 1 <<<"$out")" = "ok" ]
+
+      - name: Neovim restores plugins and starts cleanly
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HOME="$FAKE_HOME"
+          export XDG_CONFIG_HOME="$CONFIG_ROOT"
+          nvim --headless "+Lazy! restore" +qa
+          err="$(nvim --headless '+lua vim.wait(1000)' '+lua if vim.v.errmsg ~= "" then io.stderr:write("errmsg: " .. vim.v.errmsg .. "\n") vim.cmd("cquit 1") end' +qa 2>&1)" || { echo "$err"; exit 1; }
+          echo "$err"
+          if grep -Eq 'Error|E[0-9]{3,4}:' <<<"$err"; then exit 1; fi
+
+      - name: Zellij config is valid
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HOME="$FAKE_HOME"
+          export ZELLIJ_CONFIG_DIR="$CONFIG_ROOT/zellij"
+          zellij setup --check
+          zellij --layout "$CONFIG_ROOT/zellij/layouts/default.kdl" setup --check
+
+      - name: nu-check scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$CONFIG_ROOT"
+          nu -c '
+            let files = [install.nu] ++ (glob nushell/custom/**/*.nu)
+            let bad = $files | where { |f| not (nu-check --as-module $f) and not (nu-check $f) }
+            if ($bad | is-not-empty) { print $bad; exit 1 }
+            print $"checked ($files | length) files"
+          '

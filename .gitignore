@@ -1,6 +1,8 @@
 /*
 !.gitignore
 !Readme.md
+!install.nu
+!.github/
 
 !nushell/
 !nvim/

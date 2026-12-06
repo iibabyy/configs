@@ -109,6 +109,19 @@ jobs:
           if grep -q 'Error:' <<<"$out"; then exit 1; fi
           [ "$(tail -n 1 <<<"$out")" = "ok" ]
 
+      # Real startup: default config location + vendor/autoload scripts.
+      # nu exits 0 even when the config errors, so grep for errors.
+      - name: Nushell starts interactively
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HOME="$FAKE_HOME"
+          unset XDG_CONFIG_HOME
+          out="$(nu -e 'print $"started interactive=($nu.is-interactive)"; exit' 2>&1 </dev/null)" || { echo "$out"; exit 1; }
+          echo "$out"
+          if grep -q 'Error:' <<<"$out"; then exit 1; fi
+          grep -q 'started interactive=true' <<<"$out"
+
       - name: Neovim restores plugins and starts cleanly
         shell: bash
         run: |

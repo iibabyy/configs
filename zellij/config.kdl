@@ -238,45 +238,44 @@ keybinds clear-defaults=true {
         bind "Alt 9" { GoToTab 9; SwitchToMode "locked"; }
         bind "Alt tab" { ToggleTab; SwitchToMode "locked"; }
         bind "Alt f" { ToggleFloatingPanes; SwitchToMode "locked"; }
-        bind "Alt h" { MoveFocusOrTab "left"; SwitchToMode "locked"; }
-        bind "Alt j" { MoveFocus "down"; SwitchToMode "locked"; }
-        bind "Alt k" { MoveFocus "up"; SwitchToMode "locked"; }
-        bind "Alt l" { MoveFocusOrTab "right"; SwitchToMode "locked"; }
         bind "Alt n" { NewPane; SwitchToMode "locked"; }
         bind "Alt s" { NewPane "stacked"; SwitchToMode "locked"; }
         bind "Alt t" { NewTab; SwitchToMode "locked"; }
         bind "Alt x" { CloseFocus; SwitchToMode "locked"; }
         bind "Alt z" { ToggleFocusFullscreen; SwitchToMode "locked"; }
-    }
-    shared {
+
         // plugin: vim-zellij-navigator
-        bind "Ctrl h" {
-            MessagePlugin "vim-zellij-navigator"{
+        bind "Alt h" {
+            MessagePlugin "vim-zellij-navigator" {
                 name "move_focus_or_tab";
                 payload "left";
-                move_mod "ctrl";
+                move_mod "alt";
             }
+            SwitchToMode "locked"
         }
-        bind "Ctrl j" {
-            MessagePlugin "vim-zellij-navigator"{
+        bind "Alt j" {
+            MessagePlugin "vim-zellij-navigator" {
                 name "move_focus";
                 payload "down";
-                move_mod "ctrl";
+                move_mod "alt";
             }
+            SwitchToMode "locked"
         }
-        bind "Ctrl k" {
-            MessagePlugin "vim-zellij-navigator"{
+        bind "Alt k" {
+            MessagePlugin "vim-zellij-navigator" {
                 name "move_focus";
                 payload "up";
-                move_mod "ctrl";
+                move_mod "alt";
             }
+            SwitchToMode "locked"
         }
-        bind "Ctrl l" {
-            MessagePlugin "vim-zellij-navigator"{
+        bind "Alt l" {
+            MessagePlugin "vim-zellij-navigator" {
                 name "move_focus_or_tab";
                 payload "right";
-                move_mod "ctrl";
+                move_mod "alt";
             }
+            SwitchToMode "locked"
         }
     }
 }

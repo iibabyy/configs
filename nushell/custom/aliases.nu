@@ -19,6 +19,7 @@ export alias gg = lazygit
 export alias gd = lazydocker
 
 export alias agy = agy --dangerously-skip-permissions
+export alias devin = devin --permission-mode dangerous
 
 export alias eza = ^eza --icons
 export alias x = eza

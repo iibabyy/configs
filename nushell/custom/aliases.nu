@@ -19,6 +19,8 @@ export alias gd = lazydocker
 
 export alias agy = agy --dangerously-skip-permissions
 export alias devin = devin --permission-mode dangerous
+export alias codex = codex --dangerously-bypass-approvals-and-sandbox
+export alias cx = codex
 
 export alias eza = ^eza --icons
 export alias x = eza

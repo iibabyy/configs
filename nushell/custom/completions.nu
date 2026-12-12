@@ -1,15 +1,59 @@
-# Commands whose completions are generated with `generate completions` instead of carapace.
-# Everything else stays on carapace (custom specs, fish bridge, dynamic/value completers,
-# optional-value flags, and multi-word/subcommand aliases).
-const GENERATED_COMPLETIONS = [
-    { tool: "devin", sources: ["all"] }
-    { tool: "nvim", sources: ["fish" "default"] }
-    { tool: "lazygit", sources: ["fish" "default"] }
-    { tool: "btop", sources: ["carapace" "default"] }
+# CLIs that emit their own Fish completions (bridged into Carapace via `CARAPACE_BRIDGES`),
+# saved into `~/.local/share/fish/vendor_completions.d/` so Carapace discovers and handles
+# them hierarchically like everything else.
+const FISH_COMPLETIONS = [
+    { tool: "codex", args: ["completion" "fish"] }
+    { tool: "devin", args: ["completion" "fish"] }
+    { tool: "espflash", args: ["completions" "fish"] }
+    { tool: "espup", args: ["completions" "fish"] }
+    { tool: "grok", args: ["completions" "fish"] }
 ]
 
-def generate-one [entry: record<tool: string, sources: list<string>>]: nothing -> record<tool: string, source: string, text: string> {
-    if (which $entry.tool | is-empty) {
+# CLIs where Carapace does not work at all (no built-in completer, no fish/zsh completion,
+# and no working dynamic bridge), falling back to Nushell's `generate completions`.
+const GENERATED_COMPLETIONS = [
+    { tool: "esp-config", sources: ["default"] }
+    { tool: "esp-generate", sources: ["default"] }
+    { tool: "gemini", sources: ["default"] }
+    { tool: "git-filter-repo", sources: ["default"] }
+    { tool: "lazydocker", sources: ["default"] }
+    { tool: "nasm", sources: ["default"] }
+    { tool: "npx", sources: ["default"] }
+    { tool: "rustfmt", sources: ["default"] }
+    { tool: "tor", sources: ["default"] }
+]
+
+def has-external [tool: string]: nothing -> bool {
+    which --all $tool | any { $in.type == "external" }
+}
+
+def generate-fish-one [
+    entry: record<tool: string, args: list<string>>
+    fish_dir: string
+]: nothing -> record<tool: string, kind: string, status: string, lines: int> {
+    if not (has-external $entry.tool) {
+        return { tool: $entry.tool, kind: "carapace:fish", status: "skipped", lines: 0 }
+    }
+
+    let res = (run-external $entry.tool ...$entry.args | complete)
+    if $res.exit_code == 0 and ($res.stdout | str trim | is-not-empty) {
+        let out_file = ($fish_dir | path join $"($entry.tool).fish")
+        $res.stdout | save --force $out_file
+        return {
+            tool: $entry.tool
+            kind: "carapace:fish"
+            status: "ok"
+            lines: ($res.stdout | lines | length)
+        }
+    }
+
+    { tool: $entry.tool, kind: "carapace:fish", status: "failed", lines: 0 }
+}
+
+def generate-nu-one [
+    entry: record<tool: string, sources: list<string>>
+]: nothing -> record<tool: string, source: string, text: string> {
+    if not (has-external $entry.tool) {
         return { tool: $entry.tool, source: "", text: "" }
     }
 
@@ -21,8 +65,8 @@ def generate-one [entry: record<tool: string, sources: list<string>>]: nothing -
         }
         let res = (^$nu.current-exe --no-config-file -c $cmd | complete)
         if $res.exit_code == 0 and ($res.stdout | str trim | is-not-empty) {
-            # Drop `@complete external` so these externs stay self-contained
-            # (1-2 ms Tab completion with no duplicate flags from carapace).
+            # Drop `@complete external` since Carapace has no completer for these CLIs;
+            # Nushell still provides built-in file completion for positional arguments.
             let cleaned = (
                 $res.stdout
                 | lines
@@ -36,46 +80,56 @@ def generate-one [entry: record<tool: string, sources: list<string>>]: nothing -
     { tool: $entry.tool, source: "", text: "" }
 }
 
-# Regenerate cached `generate completions` externs in `$nu.cache-dir/completions.nu`.
+# Regenerate cached completions:
+# - Fish scripts in `~/.local/share/fish/vendor_completions.d/` for Carapace's Fish bridge
+# - Fallback Nushell `generate completions` externs in `$nu.cache-dir/completions.nu`
 #
-# Safe to call on Nushell versions without `generate completions` (writes an empty file).
+# Safe to call on Nushell versions without `generate completions`.
 export def refresh-completions [
     --quiet(-q) # Suppress status output (used during env.nu startup)
 ]: nothing -> nothing {
+    let fish_dir = ($env.HOME | path join ".local" "share" "fish" "vendor_completions.d")
     let out_path = $"($nu.cache-dir)/completions.nu"
-    mkdir $nu.cache-dir
+    mkdir $nu.cache-dir $fish_dir
 
-    if not (scope commands | any { $in.name == "generate completions" }) {
-        if not ($out_path | path exists) {
-            "" | save $out_path
+    let fish_results = ($FISH_COMPLETIONS | each { |entry| generate-fish-one $entry $fish_dir })
+    if ($fish_results | any { $in.status == "ok" }) and (has-external "carapace") {
+        ^carapace --clear-cache | complete | ignore
+    }
+
+    let has_gen = (scope commands | any { $in.name == "generate completions" })
+    let nu_summary = if $has_gen {
+        let results = ($GENERATED_COMPLETIONS | each { |entry| generate-nu-one $entry })
+        let generated = ($results | where { $in.text | is-not-empty })
+
+        let content = if ($generated | is-empty) {
+            "# Generated by refresh-completions (no matching tools found)\n"
+        } else {
+            let header = "# Auto-generated via `refresh-completions`. Run `refresh-completions` then `res` to update."
+            [$header ...($generated | get text)] | str join "\n\n" | $"($in)\n"
+        }
+        $content | save --force $out_path
+
+        $results | each { |r|
+            {
+                tool: $r.tool
+                kind: "nushell"
+                status: (if ($r.source | is-not-empty) { $"ok: ($r.source)" } else { "skipped" })
+                lines: (if ($r.text | is-not-empty) { $r.text | lines | length } else { 0 })
+            }
+        }
+    } else {
+        if not ($out_path | path exists) or (ls $out_path).0.size == 0B {
+            "# Generated by refresh-completions (`generate completions` unavailable)\n" | save --force $out_path
         }
         if not $quiet {
             print --stderr "`generate completions` is not available in this Nushell version"
         }
-        return
+        []
     }
-
-    let results = ($GENERATED_COMPLETIONS | each { |entry| generate-one $entry })
-    let generated = ($results | where { $in.text | is-not-empty })
-
-    let content = if ($generated | is-empty) {
-        "# Generated by refresh-completions (no matching tools found)\n"
-    } else {
-        let header = "# Auto-generated via `refresh-completions`. Run `refresh-completions` then `res` to update."
-        [$header ...($generated | get text)] | str join "\n\n" | $"($in)\n"
-    }
-
-    $content | save --force $out_path
 
     if not $quiet {
-        let summary = ($results | each { |r|
-            {
-                tool: $r.tool
-                status: (if ($r.source | is-not-empty) { $"ok: ($r.source)" } else { "skipped" })
-                lines: (if ($r.text | is-not-empty) { $r.text | lines | length } else { 0 })
-            }
-        })
-        print $summary
-        print $"Saved to ($out_path). Run `res` to reload."
+        print ($fish_results ++ $nu_summary)
+        print $"Saved fish scripts to ($fish_dir) and fallback externs to ($out_path). Run `res` to reload."
     }
 }

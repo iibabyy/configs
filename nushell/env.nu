@@ -92,19 +92,8 @@ if ($missing or $empty) and (which zoxide | is-not-empty) {
 # Carapace
 # ---------------------
 let carapace_path = $"($nu.cache-dir)/carapace.nu"
+# Fish 4's `$fish_complete_path` is set as a real Fish array in `carapace/bridge/fish/config.fish`
 $env.CARAPACE_BRIDGES = 'fish'
-# Fish 4 embeds its default config.fish and carapace-bridge's discovery reads $fish_complete_path under `fish --no-config`
-$env.fish_complete_path = ([
-    $"($env.HOME)/.config/fish/completions"
-    $"($env.HOME)/.local/share/fish/vendor_completions.d"
-    "/opt/homebrew/share/fish/vendor_completions.d"
-    "/opt/homebrew/etc/fish/completions"
-    "/usr/local/share/fish/vendor_completions.d"
-    "/usr/share/fish/vendor_completions.d"
-    "/Applications/Alacritty.app/Contents/Resources/completions"
-    "/Applications/Ghostty.app/Contents/Resources/fish/vendor_completions.d"
-    $"($env.HOME)/.cache/fish/generated_completions"
-] | str join " ")
 mkdir $nu.cache-dir
 let missing = not ($carapace_path | path exists)
 let empty = not $missing and (ls $carapace_path).0.size == 0B
@@ -112,6 +101,20 @@ if ($missing or $empty) and (which carapace | is-not-empty) {
     ^carapace _carapace nushell | save $carapace_path --force
 } else if $missing {
     "" | save $carapace_path
+}
+
+# ---------------------
+# Generated completions
+# ---------------------
+const completions_mod = (path self . | path join custom completions.nu)
+use $completions_mod refresh-completions
+let completions_path = $"($nu.cache-dir)/completions.nu"
+let missing = not ($completions_path | path exists)
+let empty = not $missing and (ls $completions_path).0.size == 0B
+if ($missing or $empty) and (scope commands | any { $in.name == "generate completions" }) {
+    refresh-completions --quiet
+} else if $missing {
+    "" | save $completions_path
 }
 
 # ---------------------

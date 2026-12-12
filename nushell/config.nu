@@ -27,6 +27,12 @@ $env.config = ($env.config | merge deep {
 })
 
 # ---------------------
+# Generated completions
+# ---------------------
+# Loaded before custom aliases so single-command aliases (`vi`, `gg`, `devin`) inherit them
+source $"($nu.cache-dir)/completions.nu"
+
+# ---------------------
 # Carapace
 # ---------------------
 source $"($nu.cache-dir)/carapace.nu"

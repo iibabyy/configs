@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: nufmt
+description: Formats nushell extremely fast
+flags:
+  --all: Format all .nu files in the current directory (non-recursive)
+  --all-recurse: Format all .nu files recursively from the current directory downward
+  --dry-run: Avoid writing any formatted files back; exit non-zero if changes needed
+  --stdin: Format a Nushell string from stdin
+  -s, --shebang: Detect nu scripts via shebang
+  -c, --config=: nufmt configuration file
+  -h, --help: Print help
+  -V, --version: Print version
+completion:
+  flag:
+    config: ["$files"]
+  positionalany: ["$files([.nu])"]

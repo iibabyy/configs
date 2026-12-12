@@ -93,6 +93,18 @@ if ($missing or $empty) and (which zoxide | is-not-empty) {
 # ---------------------
 let carapace_path = $"($nu.cache-dir)/carapace.nu"
 $env.CARAPACE_BRIDGES = 'fish'
+# Fish 4 embeds its default config.fish and carapace-bridge's discovery reads $fish_complete_path under `fish --no-config`
+$env.fish_complete_path = ([
+    $"($env.HOME)/.config/fish/completions"
+    $"($env.HOME)/.local/share/fish/vendor_completions.d"
+    "/opt/homebrew/share/fish/vendor_completions.d"
+    "/opt/homebrew/etc/fish/completions"
+    "/usr/local/share/fish/vendor_completions.d"
+    "/usr/share/fish/vendor_completions.d"
+    "/Applications/Alacritty.app/Contents/Resources/completions"
+    "/Applications/Ghostty.app/Contents/Resources/fish/vendor_completions.d"
+    $"($env.HOME)/.cache/fish/generated_completions"
+] | str join " ")
 mkdir $nu.cache-dir
 let missing = not ($carapace_path | path exists)
 let empty = not $missing and (ls $carapace_path).0.size == 0B
@@ -128,7 +140,13 @@ if ($esp_bin | is-not-empty) {
     path add $esp_bin.0
 }
 
-# Ghostty CLI
-if ("/Applications/Ghostty.app/Contents/MacOS" | path exists) {
-    path add "/Applications/Ghostty.app/Contents/MacOS"
+# App CLIs (Ghostty, Alacritty, Zed)
+for app_bin in [
+    "/Applications/Ghostty.app/Contents/MacOS"
+    "/Applications/Alacritty.app/Contents/MacOS"
+    "/Applications/Zed.app/Contents/MacOS"
+] {
+    if ($app_bin | path exists) {
+        path add $app_bin
+    }
 }

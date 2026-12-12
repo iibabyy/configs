@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: python3
+description: An interpreted, interactive, object-oriented programming language
+flags:
+  -b*: Issue warnings about str(bytes_instance), str(bytearray_instance) and comparing bytes/bytearray with str
+  -B: Don't write .pyc files on import
+  -c=: Program passed in as string
+  -d: Turn on parser debugging output
+  -E: Ignore PYTHON* environment variables
+  -h, --help: Print help message and exit
+  --help-all: Print complete help information and exit
+  --help-env: Print help about Python environment variables and exit
+  --help-xoptions: Print help about implementation-specific -X options and exit
+  -i: Inspect interactively after running script
+  -I: Isolate Python from the user's environment
+  -m=: Run library module as a script
+  -O*: Remove assert and __debug__-dependent statements
+  -P: Don't prepend a potentially unsafe path to sys.path
+  -q: Don't print version and copyright messages on interactive startup
+  -s: Don't add user site directory to sys.path
+  -S: Don't imply 'import site' on initialization
+  -u: Force stdout and stderr streams to be unbuffered
+  -v*: Verbose (trace import statements)
+  -V, --version*: Print the Python version number and exit
+  -W*=: Warning control (action:message:category:module:lineno)
+  -x: Skip first line of source
+  -X*=: Set implementation-specific option
+  --check-hash-based-pycs=: Control how Python invalidates hash-based .pyc files
+completion:
+  flag:
+    m: ["$(python3 -c 'import pkgutil; print(\"\\n\".join(sorted({m.name for m in pkgutil.iter_modules() if not m.name.startswith(\"_\")})))')"]
+    W: ["default", "error", "ignore", "always", "all", "module", "once"]
+    check-hash-based-pycs: ["always", "default", "never"]
+  positional:
+    - ["$files([.py])"]
+  positionalany: ["$files"]

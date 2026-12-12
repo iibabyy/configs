@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: whereis
+description: Locate programs
+flags:
+  -B=: Specify directories to search for binaries (requires -f)
+  -M=: Specify directories to search for manual pages (requires -f)
+  -a: Report all matches instead of only the first
+  -b: Search for binaries
+  -f: Delimit directory list after -B or -M and begin program list
+  -m: Search for manual pages
+  -q: Quiet (suppress utility name prefix)
+  -u: Search for unusual entries
+completion:
+  flag:
+    B: ["$directories"]
+    M: ["$directories"]
+  positionalany: ["$executables"]

@@ -9,4 +9,10 @@
 !alacritty/
 !zellij/
 !com.mitchellh.ghostty/
+!carapace/
+/carapace/*
+!/carapace/specs/
+!/carapace/bridge/
+/carapace/bridge/*
+!/carapace/bridge/fish/
 /nushell/vendor/autoload/starship.nu

@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: origin
+description: Cursor Origin CLI
+parsing: disabled
+completion:
+  positionalany: ["$carapace.bridge.Yargs([origin])"]

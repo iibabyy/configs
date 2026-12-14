@@ -253,6 +253,14 @@ keybinds clear-defaults=true {
         bind "Alt x" { SwitchToMode "locked"; CloseFocus; }
         bind "Alt z" { ToggleFocusFullscreen; SwitchToMode "locked"; }
 
+        // plugin: zjlazygit
+        bind "Alt g" {
+            SwitchToMode "locked"
+            MessagePlugin "zjlazygit" {
+                name "toggle"
+            }
+        }
+
         // plugin: vim-zellij-navigator
         bind "Alt h" {
             SwitchToMode "locked"
@@ -301,6 +309,7 @@ plugins {
         duration_ms "250"
         easing "quadratic"
     }
+    zjlazygit location="https://github.com/iibabyy/zjlazygit/releases/latest/download/zjlazygit.wasm"
 
     // default plugins
     about location="zellij:about"
@@ -322,6 +331,7 @@ plugins {
 load_plugins {
     vim-zellij-navigator
     zjsmooth-scroll
+    zjlazygit
     zjstatus-hints
     zellij:link
 }

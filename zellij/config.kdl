@@ -236,6 +236,69 @@ keybinds clear-defaults=true {
         bind "Alt Shift p" { ToggleGroupMarking; }
 
         bind "Alt /" { SwitchToMode "entersearch"; SearchInput 0; }
+        bind "Alt n" { NewPane; SwitchToMode "locked"; }
+        bind "Alt s" { NewPane "stacked"; SwitchToMode "locked"; }
+        bind "Alt t" { NewTab; SwitchToMode "locked"; }
+        bind "Alt z" { ToggleFocusFullscreen; }
+    }
+    // Focus-changing keys: in locked/scroll they must not switch mode first, so the
+    // server can keep or restore Scroll mode for the pane that ends up focused.
+    shared_among "locked" "scroll" {
+        bind "Alt 1" { GoToTab 1; }
+        bind "Alt 2" { GoToTab 2; }
+        bind "Alt 3" { GoToTab 3; }
+        bind "Alt 4" { GoToTab 4; }
+        bind "Alt 5" { GoToTab 5; }
+        bind "Alt 6" { GoToTab 6; }
+        bind "Alt 7" { GoToTab 7; }
+        bind "Alt 8" { GoToTab 8; }
+        bind "Alt 9" { GoToTab 9; }
+        bind "Alt tab" { ToggleTab; }
+        bind "Alt f" {
+            MessagePlugin "zjlazygit" {
+                name "toggle_regular"
+            }
+        }
+        bind "Alt x" { CloseFocus; }
+
+        // plugin: zjlazygit
+        bind "Alt g" {
+            MessagePlugin "zjlazygit" {
+                name "toggle"
+            }
+        }
+
+        // plugin: vim-zellij-navigator
+        bind "Alt h" {
+            MessagePlugin "vim-zellij-navigator" {
+                name "move_focus_or_tab";
+                payload "left";
+                move_mod "alt";
+            }
+        }
+        bind "Alt j" {
+            MessagePlugin "vim-zellij-navigator" {
+                name "move_focus";
+                payload "down";
+                move_mod "alt";
+            }
+        }
+        bind "Alt k" {
+            MessagePlugin "vim-zellij-navigator" {
+                name "move_focus";
+                payload "up";
+                move_mod "alt";
+            }
+        }
+        bind "Alt l" {
+            MessagePlugin "vim-zellij-navigator" {
+                name "move_focus_or_tab";
+                payload "right";
+                move_mod "alt";
+            }
+        }
+    }
+    shared_except "locked" "scroll" "entersearch" "renametab" "renamepane" {
         bind "Alt 1" { SwitchToMode "locked"; GoToTab 1; }
         bind "Alt 2" { SwitchToMode "locked"; GoToTab 2; }
         bind "Alt 3" { SwitchToMode "locked"; GoToTab 3; }
@@ -252,11 +315,7 @@ keybinds clear-defaults=true {
                 name "toggle_regular"
             }
         }
-        bind "Alt n" { NewPane; SwitchToMode "locked"; }
-        bind "Alt s" { NewPane "stacked"; SwitchToMode "locked"; }
-        bind "Alt t" { NewTab; SwitchToMode "locked"; }
         bind "Alt x" { SwitchToMode "locked"; CloseFocus; }
-        bind "Alt z" { ToggleFocusFullscreen; SwitchToMode "locked"; }
 
         // plugin: zjlazygit
         bind "Alt g" {

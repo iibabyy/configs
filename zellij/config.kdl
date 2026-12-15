@@ -246,7 +246,12 @@ keybinds clear-defaults=true {
         bind "Alt 8" { SwitchToMode "locked"; GoToTab 8; }
         bind "Alt 9" { SwitchToMode "locked"; GoToTab 9; }
         bind "Alt tab" { SwitchToMode "locked"; ToggleTab; }
-        bind "Alt f" { SwitchToMode "locked"; ToggleFloatingPanes; }
+        bind "Alt f" {
+            SwitchToMode "locked"
+            MessagePlugin "zjlazygit" {
+                name "toggle_regular"
+            }
+        }
         bind "Alt n" { NewPane; SwitchToMode "locked"; }
         bind "Alt s" { NewPane "stacked"; SwitchToMode "locked"; }
         bind "Alt t" { NewTab; SwitchToMode "locked"; }

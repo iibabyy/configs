@@ -1,10 +1,11 @@
 return {
   "mason-org/mason.nvim",
+  opts = {},
   build = ":MasonUpdate",
 
-  -- So lazy loads mason only when entering these commands
   cmd = {
     "Mason",
+    "MasonUpdate",
     "MasonInstall",
     "MasonUninstall",
     "MasonUninstallAll",

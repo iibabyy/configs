@@ -128,8 +128,12 @@ jobs:
           set -euo pipefail
           export HOME="$FAKE_HOME"
           export XDG_CONFIG_HOME="$CONFIG_ROOT"
-          nvim --headless "+Lazy! restore" +qa
-          err="$(nvim --headless '+lua vim.wait(1000)' '+lua if vim.v.errmsg ~= "" then io.stderr:write("errmsg: " .. vim.v.errmsg .. "\n") vim.cmd("cquit 1") end' +qa 2>&1)" || { echo "$err"; exit 1; }
+          # Neovim can exit successfully after an error. Check each process before quitting.
+          check_errors='+lua if vim.v.errmsg ~= "" then io.stderr:write(vim.v.errmsg .. "\n") vim.cmd("cquit 1") end'
+          nvim --headless '+Lazy! restore' \
+            '+lua assert(not require("lazy.manage.checker").has_errors(), "Lazy restore failed")' \
+            "$check_errors" +qa
+          err="$(nvim --headless '+lua vim.wait(1000)' "$check_errors" +qa 2>&1)" || { echo "$err"; exit 1; }
           echo "$err"
           if grep -Eq 'Error|E[0-9]{3,4}:' <<<"$err"; then exit 1; fi
 

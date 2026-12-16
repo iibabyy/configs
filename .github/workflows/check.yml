@@ -88,15 +88,39 @@ jobs:
           echo "FAKE_HOME=$fake_home" >> "$GITHUB_ENV"
           echo "CONFIG_ROOT=$root" >> "$GITHUB_ENV"
 
-      - name: Run install.nu
+      - name: Verify install.nu is idempotent
         shell: bash
         run: |
           set -euo pipefail
           export HOME="$FAKE_HOME"
           unset XDG_CONFIG_HOME
           cd "$CONFIG_ROOT"
-          nu install.nu
-          nu install.nu
+
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            link="$HOME/.config/zellij"
+            target="$CONFIG_ROOT/zellij"
+            plist="$HOME/Library/LaunchAgents/setenv.XDG_CONFIG_HOME.plist"
+          else
+            link="$HOME/.config/ghostty"
+            target="$CONFIG_ROOT/com.mitchellh.ghostty"
+          fi
+
+          for pass in 1 2; do
+            nu install.nu
+            if [[ ! -L "$link" || ! -d "$target" || ! "$link" -ef "$target" ]]; then
+              echo "Expected $link to point to $target after install $pass" >&2
+              exit 1
+            fi
+            if [[ "$RUNNER_OS" == macOS ]]; then
+              if [[ "$pass" == 1 ]]; then
+                plutil -lint "$plist"
+                [[ "$(plutil -extract ProgramArguments.3 raw -o - "$plist")" == "$(pwd -P)" ]]
+                cp "$plist" "$RUNNER_TEMP/first-install.plist"
+              else
+                cmp "$RUNNER_TEMP/first-install.plist" "$plist"
+              fi
+            fi
+          done
 
       - name: Nushell config loads cleanly
         shell: bash

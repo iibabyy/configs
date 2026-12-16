@@ -170,13 +170,16 @@ jobs:
           zellij setup --check
           zellij --layout "$CONFIG_ROOT/zellij/layouts/default.kdl" setup --check
 
-      - name: nu-check scripts
+      - name: nu-check all tracked Nushell scripts
         shell: bash
         run: |
           set -euo pipefail
-          cd "$CONFIG_ROOT"
+          # Read tracked paths from the checkout and sourced files from the startup tests.
+          export HOME="$FAKE_HOME"
+          unset XDG_CONFIG_HOME
           nu -c '
-            let files = [install.nu] ++ (glob nushell/custom/**/*.nu)
+            let files = git ls-files -z -- "*.nu" | split row (char nul) | where { $in != "" }
+            if ($files | is-empty) { error make { msg: "No tracked Nushell scripts found" } }
             let bad = $files | where { |f| not (nu-check --as-module $f) and not (nu-check $f) }
             if ($bad | is-not-empty) { print $bad; exit 1 }
             print $"checked ($files | length) files"

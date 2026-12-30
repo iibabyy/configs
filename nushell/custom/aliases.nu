@@ -3,17 +3,14 @@ export alias c = clear
 
 export alias v = nvim .
 export alias vi = nvim
-export alias vu = nvim $nu.default-config-dir # ~/.config/nushell
-export alias vn = nvim ($env.XDG_CONFIG_HOME | default ~/.config | path join nvim)
 
 export def vc --env []: nothing -> nothing {
     cd ($env.XDG_CONFIG_HOME | default ~/.config)
     nvim .
 }
+export alias zc = cd ($env.XDG_CONFIG_HOME | default ~/.config)
 
 export alias ze = zellij
-export alias zm = zellij attach --create main
-export alias zk = zellij kill-all-sessions --yes
 
 export alias l = ls
 export alias la = ls -la

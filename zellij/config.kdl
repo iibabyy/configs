@@ -160,13 +160,6 @@ keybinds clear-defaults=true {
             SwitchToMode "locked"
         }
         bind "u" { MuteSession; SwitchToMode "locked"; }
-        bind "w" {
-            LaunchOrFocusPlugin "session-manager" {
-                floating true
-                move_to_focused_tab true
-            }
-            SwitchToMode "locked"
-        }
         bind "tab" { ToggleSession; SwitchToMode "locked"; }
         bind "left" { GoToPreviousSession; SwitchToMode "locked"; }
         bind "right" { GoToNextSession; SwitchToMode "locked"; }

@@ -12,7 +12,7 @@ layout {
         pane size=1 borderless=true {
             // plugin: zjstatus
             plugin location="zjstatus" {
-                format_left   "{mode} {tabs}"
+                format_left   "{mode} #[fg=#b3e5fc,bold]{session} {tabs}"
                 format_center ""
                 format_space  ""
 

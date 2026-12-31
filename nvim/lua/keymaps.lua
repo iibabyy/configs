@@ -30,5 +30,12 @@ vim.keymap.set("x", "P", "p")
 vim.keymap.set('n', '<C-a>', 'ggVG', { desc = 'Select all' })
 vim.keymap.set('v', '<C-a>', '<Esc>ggVG', { desc = 'Select all' })
 
-vim.keymap.set({ 'n', 'v', 'o' }, '<C-Right>', 'e', { noremap = true })
-vim.keymap.set('i', '<C-Right>', '<Esc>ea', { noremap = true })
+-- Ctrl+hl: word navigation
+vim.keymap.set({ "n", "v", "o" }, "<C-h>", "b", { desc = "Move to start of word" })
+vim.keymap.set({ "n", "v", "o" }, "<C-l>", "e", { desc = "Move to end of word" })
+
+vim.keymap.set("i", "<C-h>", "<C-Left>", { desc = "Move to start of word" })
+vim.keymap.set("i", "<C-l>", "<C-o>e<Right>", { desc = "Move to end of word" })
+
+vim.keymap.set("c", "<C-h>", "<C-Left>", { desc = "Move to start of word" })
+vim.keymap.set("c", "<C-l>", "<C-Right>", { desc = "Move to end of word" })
